@@ -1,4 +1,3 @@
-
 import argparse
 import sys
 from datetime import datetime
@@ -25,8 +24,8 @@ need_profit = args.r or args.net_profit or args.eps
 # 判断是否需要现金流量表
 need_cashflow = args.op_cashflow
 
-TICKER = "600941.SS"
-STOCK_CODE = "SH600941"  # akshare 用带市场前缀的代码（SH/SZ）
+TICKER = "600036.SS"
+STOCK_CODE = "SH600036"  # akshare 用带市场前缀的代码（SH/SZ）
 
 CURRENT_YEAR = datetime.now().year
 START_YEAR = CURRENT_YEAR - args.years_past
