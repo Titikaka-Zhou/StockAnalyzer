@@ -11,8 +11,16 @@ parser.add_argument("-npnoc", action="store_true", help="绘制净利润 vs 经�
 parser.add_argument("-npfoc", action="store_true", help="绘制净利润 vs 自由现金流对比曲线")
 parser.add_argument("-overview_q", action="store_true", help="绘制经营/投资/筹资现金流净额季度柱状图")
 parser.add_argument("-overview_y", action="store_true", help="绘制经营/投资/筹资现金流净额年度柱状图")
+parser.add_argument("-cashability", action="store_true", help="绘制现金余额/投资支出/现金分红/有息负债对比曲线")
 parser.add_argument("-sm", action="store_true", help="对曲线进行平滑处理（移动平均，窗口=4）")
+parser.add_argument("-disp", action="store_true", help="在曲线采样点上显示纵坐标数值")
 args = parser.parse_args()
+
+def annotate_points(ax, x_data, y_data, fontsize=6, fmt='.1f'):
+    """在曲线采样点上方显示数值"""
+    for i, (x, y) in enumerate(zip(x_data, y_data)):
+        ax.annotate(f'{y:{fmt}}', (x, y), textcoords='offset points',
+                    xytext=(0, 6), ha='center', fontsize=fontsize)
 
 def smooth(data, window=4):
     """简单移动平均平滑"""
@@ -150,6 +158,58 @@ inventories = [
     60.9, 61.8, 66.4,        # 2025 (to Q3)
 ]
 
+invest_expenditures = [
+    8.9, 9.8, 8.9, 8.1,    # 2016
+    7.0, 8.1, 12.4, 8.4,    # 2017
+    8.2, 8.6, 10.4, 8.8,    # 2018
+    8.2, 5.6, 6.9, 7.1,    # 2019
+    2.9, 5.3, 4.2, 5.4,    # 2020
+    5.1, 5.8, 6.8, 5.6,    # 2021
+    5.3, 8.6, 8.8, 8.6,    # 2022
+    12.2, 12.7, 11.5, 8.4,    # 2023
+    9.9, 13.6, 13.7, 17.7,    # 2024
+    12.3, 16.3, 16.8,        # 2025 (to Q3)
+]
+
+cash_dividends = [
+    0.3, 14.9, 4.9, 0.3,    # 2016
+    0.3, 19.2, 0.9, 0.6,    # 2017
+    0.8, 19.6, 1.5, 11.1,    # 2018
+    1.0, 19.5, 1.4, 1.2,    # 2019
+    0.9, 0.5, 19.6, 1.2,    # 2020
+    0.9, 11.2, 10.0, 0.7,    # 2021
+    0.9, 26.3, 1.2, 0.7,    # 2022
+    0.8, 33.1, 1.4, 0.7,    # 2023
+    0.8, 34.1, 1.5, 0.7,    # 2024
+    0.9, 46.9, 2.0,        # 2025 (to Q3)
+]
+
+cash_balances = [
+    65.3, 74.0, 73.3, 72.1,    # 2016
+    76.2, 74.1, 65.6, 67.3,    # 2017
+    84.2, 90.3, 85.9, 63.7,    # 2018
+    81.8, 84.1, 94.4, 83.6,    # 2019
+    114.9, 117.3, 93.3, 88.1,    # 2020
+    106.5, 152.3, 152.3, 143.3,    # 2021
+    162.0, 169.3, 176.0, 170.2,    # 2022
+    194.1, 194.4, 193.8, 185.2,    # 2023
+    206.3, 194.8, 197.6, 187.8,    # 2024
+    204.5, 183.1, 218.6,        # 2025 (to Q3)
+]
+
+interest_bearing_liabs = [
+    53.7, 69.5, 64.9, 66.4,    # 2016
+    70.3, 92.4, 83.3, 79.0,    # 2017
+    94.8, 110.2, 104.8, 81.3,    # 2018
+    121.1, 122.0, 119.0, 114.5,    # 2019
+    130.2, 140.4, 113.2, 102.1,    # 2020
+    111.0, 114.8, 111.2, 104.7,    # 2021
+    114.6, 126.7, 124.4, 117.7,    # 2022
+    152.8, 176.7, 166.1, 146.0,    # 2023
+    163.8, 175.2, 165.9, 150.5,    # 2024
+    163.0, 166.2, 171.4,        # 2025 (to Q3)
+]
+
 # --- 绘图 ---
 if args.npnoc:
     fig, ax = plt.subplots(figsize=(18, 7))
@@ -162,6 +222,10 @@ if args.npnoc:
             label=f'净利润{sm_label}', color='royalblue')
     ax.plot(quarters, plot_noc, marker='s', markersize=4, linewidth=1.5,
             label=f'经营现金流净额{sm_label}', color='orangered')
+
+    if args.disp:
+        annotate_points(ax, range(len(quarters)), plot_np)
+        annotate_points(ax, range(len(quarters)), plot_noc)
 
     # 填充差异区域：经营现金流 > 净利润 为绿色，反之为红色
     ax.fill_between(range(len(quarters)), plot_np, plot_noc,
@@ -196,6 +260,10 @@ elif args.npfoc:
     ax.plot(quarters, plot_fc, marker='s', markersize=4, linewidth=1.5,
             label=f'自由现金流{sm_label}', color='orangered')
 
+    if args.disp:
+        annotate_points(ax, range(len(quarters)), plot_np)
+        annotate_points(ax, range(len(quarters)), plot_fc)
+
     # 填充差异区域：自由现金流 > 净利润 为绿色，反之为红色
     ax.fill_between(range(len(quarters)), plot_np, plot_fc,
                     where=[f >= p for f, p in zip(plot_fc, plot_np)],
@@ -226,6 +294,14 @@ elif args.overview_q:
     ax.bar(x - width, net_op_cashflows, width, label='经营现金流净额', color='royalblue', alpha=0.85)
     ax.bar(x, net_invest_cashflows, width, label='投资现金流净额', color='orangered', alpha=0.85)
     ax.bar(x + width, net_finance_cashflows, width, label='筹资现金流净额', color='seagreen', alpha=0.85)
+
+    if args.disp:
+        for bars in [ax.containers[0], ax.containers[1], ax.containers[2]]:
+            for bar in bars:
+                val = bar.get_height()
+                va = 'bottom' if val >= 0 else 'top'
+                ax.text(bar.get_x() + bar.get_width() / 2, val, f'{val:.1f}',
+                        ha='center', va=va, fontsize=5)
 
     # 零线
     ax.axhline(y=0, color='black', linewidth=0.8)
@@ -266,19 +342,57 @@ elif args.overview_y:
     bars_fin = ax.bar(x + width, y_fin, width, label='筹资现金流净额', color='seagreen', alpha=0.85)
 
     # 在柱子上方显示数值
-    for bars in [bars_op, bars_inv, bars_fin]:
-        for bar in bars:
-            val = bar.get_height()
-            y_pos = val if val >= 0 else val
-            va = 'bottom' if val >= 0 else 'top'
-            ax.text(bar.get_x() + bar.get_width() / 2, y_pos, f'{val:.1f}',
-                    ha='center', va=va, fontsize=7)
+    if args.disp:
+        for bars in [bars_op, bars_inv, bars_fin]:
+            for bar in bars:
+                val = bar.get_height()
+                y_pos = val if val >= 0 else val
+                va = 'bottom' if val >= 0 else 'top'
+                ax.text(bar.get_x() + bar.get_width() / 2, y_pos, f'{val:.1f}',
+                        ha='center', va=va, fontsize=7)
 
     ax.axhline(y=0, color='black', linewidth=0.8)
     ax.set_xticks(x)
     ax.set_xticklabels(years, fontsize=10)
     ax.set_ylabel("金额（亿元）", fontsize=11)
     ax.set_title("福耀玻璃 - 经营/投资/筹资现金流净额（年度）", fontsize=14, fontweight='bold')
+    ax.legend(loc='upper left', fontsize=9)
+    ax.grid(axis='y', alpha=0.3)
+
+    plt.tight_layout()
+    plt.show()
+elif args.cashability:
+    fig, ax = plt.subplots(figsize=(18, 7))
+
+    sm_label = '（平滑）' if args.sm else ''
+    plot_cb = smooth(cash_balances) if args.sm else cash_balances
+    plot_ie = smooth(invest_expenditures) if args.sm else invest_expenditures
+    plot_cd = smooth(cash_dividends) if args.sm else cash_dividends
+    plot_ibl = smooth(interest_bearing_liabs) if args.sm else interest_bearing_liabs
+
+    ax.plot(quarters, plot_cb, marker='o', markersize=4, linewidth=1.5,
+            label=f'现金余额{sm_label}', color='royalblue')
+    ax.plot(quarters, plot_ie, marker='s', markersize=4, linewidth=1.5,
+            label=f'投资支出{sm_label}', color='orangered')
+    ax.plot(quarters, plot_cd, marker='^', markersize=4, linewidth=1.5,
+            label=f'现金分红{sm_label}', color='seagreen')
+    ax.plot(quarters, plot_ibl, marker='D', markersize=4, linewidth=1.5,
+            label=f'有息负债{sm_label}', color='darkorange')
+
+    if args.disp:
+        annotate_points(ax, range(len(quarters)), plot_cb)
+        annotate_points(ax, range(len(quarters)), plot_ie)
+        annotate_points(ax, range(len(quarters)), plot_cd)
+        annotate_points(ax, range(len(quarters)), plot_ibl)
+
+    # 每隔4个季度画年份分隔线
+    for i in range(0, len(quarters), 4):
+        ax.axvline(x=i, color='gray', linestyle='--', linewidth=0.5, alpha=0.5)
+
+    ax.set_xticks(range(len(quarters)))
+    ax.set_xticklabels(quarters, rotation=45, ha='right', fontsize=8)
+    ax.set_ylabel("金额（亿元）", fontsize=11)
+    ax.set_title("福耀玻璃 - 现金余额 / 投资支出 / 现金分红 / 有息负债", fontsize=14, fontweight='bold')
     ax.legend(loc='upper left', fontsize=9)
     ax.grid(axis='y', alpha=0.3)
 
