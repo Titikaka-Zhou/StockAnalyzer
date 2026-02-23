@@ -44,8 +44,52 @@ need_balance = (args.all_receivable or args.inventory or args.cash_balance
                 or args.interest_bearing_liab)
 
 #福耀玻璃
-TICKER = "600660.SS"
-STOCK_CODE = "SH600660"  # akshare 用带市场前缀的代码（SH/SZ）
+#TICKER = "600660.SS"
+#STOCK_CODE = "SH600660"  # akshare 用带市场前缀的代码（SH/SZ）
+
+#格力电器
+#TICKER = "000651.SZ"
+#STOCK_CODE = "SZ000651"
+
+#伊利股份
+#TICKER = "600887.SS"
+#STOCK_CODE = "SH600887"
+
+#五粮液
+#TICKER = "000858.SZ"
+#STOCK_CODE = "SZ000858"
+
+#青岛港
+#TICKER = "601298.SS"
+#STOCK_CODE = "SH601298"
+
+#中国海油
+TICKER = "601857.SS"
+STOCK_CODE = "SH601857"
+
+#东阿阿胶
+#TICKER = "000423.SZ"
+#STOCK_CODE = "SZ000423"
+
+#牧原股份
+#TICKER = "002714.SZ"
+#STOCK_CODE = "SZ002714"
+
+#长江电力
+#TICKER = "600900.SS"
+#STOCK_CODE = "SH600900"
+
+#宁沪高速
+#TICKER = "600018.SS"
+#STOCK_CODE = "SH600018"
+
+#中国神华
+#TICKER = "601088.SS"
+#STOCK_CODE = "SH601088"
+
+#云天化
+#TICKER = "600096.SS"
+#STOCK_CODE = "SH600096"
 
 CURRENT_YEAR = datetime.now().year
 START_YEAR = CURRENT_YEAR - args.years_past

@@ -16,8 +16,44 @@ parser.add_argument("-cols", action="store_true", help="打印资产负债表所
 args = parser.parse_args()
 
 # 福耀玻璃 SH600660
-STOCK_CODE = "SH600660"
-STOCK_NAME = "福耀玻璃"
+#STOCK_CODE = "SH600660"
+#STOCK_NAME = "福耀玻璃"
+
+# 格力电器 SZ000651
+#STOCK_CODE = "SZ000651"
+#STOCK_NAME = "格力电器"
+
+#青岛港
+#STOCK_CODE = "SZ000022"
+#STOCK_NAME = "青岛港"
+
+#中国海油
+#STOCK_CODE = "SH600938"
+#STOCK_NAME = "中国海油"
+
+#东阿阿胶
+#STOCK_CODE = "SZ000423"
+#STOCK_NAME = "东阿阿胶"
+
+#牧原股份
+#STOCK_CODE = "SZ002714"
+#STOCK_NAME = "牧原股份"
+
+#长江电力
+#STOCK_CODE = "SH600900"
+#STOCK_NAME = "长江电力"
+
+#宁沪高速
+#STOCK_CODE = "SH600018"
+#STOCK_NAME = "宁沪高速"
+
+#中国神华
+#STOCK_CODE = "SH601088"
+#STOCK_NAME = "中国神华"
+
+#云天化
+STOCK_CODE = "SH600096"
+STOCK_NAME = "云天化"
 
 CURRENT_YEAR = datetime.now().year
 START_YEAR = CURRENT_YEAR - args.years_past
